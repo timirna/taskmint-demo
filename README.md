@@ -1,6 +1,7 @@
 TaskMint landing page v6
 
 Live demo: https://timirna.github.io/taskmint-demo/
+Cash Spin page: https://timirna.github.io/taskmint-demo/spin.html (spin.html?win=50 always lands on a chosen reward)
 
 This is a design preview. Search engines are asked not to index it (robots.txt and a noindex meta tag).
 
