@@ -13,4 +13,6 @@ All texts are in the TEXT object at the top of popups.js for translation. Connec
 
 ## Credits
 
-Cash-out coin: "CC0 - Gold Coin Blank" by plaggy on Sketchfab (https://sketchfab.com/3d-models/cc0-gold-coin-blank-79453f714c0e46ce98fdb4f145e06462), TaskMint mark added.
+Spin page coin: "CC0 - Gold Coin Blank" by plaggy on Sketchfab (https://sketchfab.com/3d-models/cc0-gold-coin-blank-79453f714c0e46ce98fdb4f145e06462), TaskMint mark added.
+
+Payout logos (PayPal, Amazon, Litecoin, Roblox, Adidas, Nike, Zalando, Apple, Steam, Google Play, Netflix, MediaMarkt): Simple Icons (https://simpleicons.org, CC0). The brand names and logos belong to their owners.
