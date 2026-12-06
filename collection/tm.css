@@ -1,0 +1,72 @@
+/* TaskMint collection: shared styles (album + pack opening). Same tokens as the landing page. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root,[data-theme="dark"]{
+  --bg:#0A1224;--bg-2:#111B33;--page:linear-gradient(180deg,#0A1224 0%,#111B33 100%);
+  --ink:#F4F1EA;--muted:#8A93A8;--faint:#5B6580;
+  --line:rgba(244,241,234,.14);--line-2:rgba(244,241,234,.07);
+  --panel:rgba(244,241,234,.04);--panel-2:rgba(244,241,234,.07);
+  --accent:#C9A86A;--accent-ink:#C9A86A;--accent-soft:rgba(201,168,106,.12);
+  --btn:#F4F1EA;--on-btn:#0A1224;
+  --slot:#0E1830;--slot-2:#16223F;
+  --common:#C9D1DE;--rare:#A77BFF;--super:#F2C14E;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#FFFFFF;--bg-2:#F2F4F8;--page:#FAFAFA;
+  --ink:#111827;--muted:#4B5563;--faint:#8B93A3;
+  --line:rgba(17,24,39,.14);--line-2:rgba(17,24,39,.07);
+  --panel:#FFFFFF;--panel-2:#F2F4F8;
+  --accent:#B8924A;--accent-ink:#8A6A2A;--accent-soft:rgba(184,146,74,.12);
+  --btn:#111827;--on-btn:#FFFFFF;
+  --slot:#E9ECF2;--slot-2:#DDE2EA;
+  --common:#8C97A8;--rare:#7C4DFF;--super:#C9961F;
+  --shadow:0 10px 30px rgba(17,24,39,.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+
+/* top bar */
+.tm-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:14px clamp(16px,4vw,40px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
+.tm-brand{font-weight:800;letter-spacing:-.02em;font-size:18px;text-decoration:none}
+.tm-brand b{color:var(--accent-ink)}
+.tm-nav{display:flex;gap:4px;margin-left:8px}
+.tm-nav a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+.tm-nav a[aria-current="page"]{background:var(--panel-2);color:var(--ink)}
+.tm-spacer{flex:1}
+.tm-icon-btn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.tm-icon-btn svg{width:18px;height:18px}
+
+.tm-wrap{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 80px}
+.tm-h1{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.03em;margin:0}
+.tm-sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+
+.tm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 26px;border-radius:999px;border:0;
+  background:var(--btn);color:var(--on-btn);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .15s ease,opacity .15s}
+.tm-btn:hover{transform:translateY(-1px)}
+.tm-btn:disabled{opacity:.45;transform:none;cursor:default}
+.tm-btn.gold{background:linear-gradient(180deg,#E2C48C,#C9A86A);color:#0A1224}
+.tm-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+
+/* rarity chips */
+.r-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.r-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.r-common{color:var(--common)}.r-rare{color:var(--rare)}.r-super{color:var(--super)}
+
+/* card tile (shared) */
+.card{position:relative;aspect-ratio:750/1050;border-radius:6.5%/4.6%;overflow:hidden;background:var(--slot)}
+.card img{width:100%;height:100%;display:block;object-fit:cover}
+.card.missing{background:linear-gradient(160deg,var(--slot-2),var(--slot));border:1px dashed var(--line)}
+.card.missing .ghost{position:absolute;inset:0;display:grid;place-items:center;opacity:.22}
+.card.missing .ghost svg{width:42%}
+.card.missing .lock{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:5px}
+.card.missing .bar{position:absolute;left:0;right:0;top:0;height:3px;opacity:.7}
+.card.missing.common .bar{background:var(--common)}.card.missing.rare .bar{background:var(--rare)}.card.missing.super .bar{background:var(--super)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

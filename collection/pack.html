@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open packs · TaskMint</title>
+<meta name="description" content="Open a TaskMint card pack and collect all 100 cards.">
+<link rel="stylesheet" href="tm.css">
+<style>
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:22px}
+@media (min-width:901px){.tm-wrap{padding-top:18px}.tm-h1{font-size:30px}}
+
+/* ---------- stage: the Rive canvas goes here (#stage canvas). The HTML version below is the layout preview ---------- */
+.stage{position:relative;aspect-ratio:4/5;width:min(100%,calc((100vh - 200px) * .8),640px);margin:0 auto;border-radius:28px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 35%,#1A2A55 0%,#0B1328 60%,#070C1A 100%);border:1px solid var(--line-2);box-shadow:var(--shadow);isolation:isolate}
+[data-theme="light"] .stage{background:radial-gradient(120% 80% at 50% 35%,#FFFFFF 0%,#EEF1F7 60%,#E2E7F0 100%)}
+.stage .glow{position:absolute;left:50%;top:44%;width:70%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(201,168,106,.28),transparent 65%);filter:blur(10px);z-index:-1;transition:background .4s}
+.stage canvas.rive{position:absolute;inset:0;width:100%;height:100%;display:none}
+.stage.has-rive canvas.rive{display:block}.stage.has-rive .html-stage{display:none}
+
+/* pack */
+.pack-wrap{position:absolute;left:50%;top:46%;width:46%;translate:-50% -50%;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.pack{position:relative;aspect-ratio:520/720;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.pack .half{position:absolute;left:0;right:0;overflow:hidden;
+  background:linear-gradient(135deg,#0F3B33 0%,#1E7A63 30%,#3FD1A0 48%,#C9A86A 56%,#1E7A63 72%,#0F3B33 100%);background-size:200% 200%;animation:foil 6s ease-in-out infinite}
+@keyframes foil{50%{background-position:100% 100%}}
+.pack .top{top:0;height:14%;border-radius:14px 14px 0 0;clip-path:polygon(0 0,100% 0,100% 82%,95% 100%,90% 82%,85% 100%,80% 82%,75% 100%,70% 82%,65% 100%,60% 82%,55% 100%,50% 82%,45% 100%,40% 82%,35% 100%,30% 82%,25% 100%,20% 82%,15% 100%,10% 82%,5% 100%,0 82%)}
+.pack .body{top:12.5%;bottom:0;border-radius:0 0 18px 18px}
+.pack .body::before{content:"";position:absolute;inset:6%;border:2px solid rgba(255,255,255,.35);border-radius:12px}
+.pack .word{position:absolute;left:0;right:0;top:40%;text-align:center;font-weight:800;letter-spacing:-.02em;color:#fff;font-size:clamp(20px,3.2vw,40px);text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.pack .word b{color:#F6DE9E}
+.pack .sub{position:absolute;left:0;right:0;top:55%;text-align:center;font-size:clamp(9px,1vw,12px);font-weight:700;letter-spacing:.3em;color:rgba(255,255,255,.85)}
+.pack .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 58%);background-size:260% 100%;animation:sweep 3.4s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes sweep{0%{background-position:140% 0}55%,100%{background-position:-50% 0}}
+.pack .seam{position:absolute;left:4%;right:4%;top:12.5%;height:3px;border-radius:3px;background:#fff;opacity:0;box-shadow:0 0 18px 6px rgba(255,236,170,.9)}
+
+.stage.charge .pack-wrap{animation:shake .08s linear infinite}
+.stage.charge .seam{opacity:1;transition:opacity .5s}
+@keyframes shake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-1deg)}75%{transform:translate(3px,-1px) rotate(1deg)}}
+.stage.torn .pack .top{animation:tearTop .7s cubic-bezier(.3,.7,.3,1) forwards}
+.stage.torn .pack .body{animation:dropBody .9s .25s cubic-bezier(.5,0,.8,.4) forwards}
+.stage.torn .pack .seam{opacity:0}
+@keyframes tearTop{to{transform:translate(120%,-160%) rotate(28deg);opacity:0}}
+@keyframes dropBody{to{transform:translateY(130%) rotate(-4deg);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.stage.torn .flash{animation:flash .5s ease-out}
+@keyframes flash{15%{opacity:.85}100%{opacity:0}}
+
+/* cards */
+.row{position:absolute;left:4%;right:4%;top:50%;translate:0 -50%;display:flex;justify-content:center;gap:3%;perspective:1200px;pointer-events:none}
+.slot{position:relative;width:30%;aspect-ratio:750/1050;opacity:0;transform:translateY(40%) scale(.6);transition:transform .7s cubic-bezier(.2,.9,.25,1.15),opacity .3s}
+.stage.dealt .slot{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.stage.dealt .slot:nth-child(2){transition-delay:.12s}.stage.dealt .slot:nth-child(3){transition-delay:.24s}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.4,.4,1)}
+.slot.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:6.5%/4.6%;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.face.front{transform:rotateY(180deg)}
+.face.front img{width:100%;height:100%;display:block}
+.face.back{background:
+  radial-gradient(circle at 50% 50%,rgba(201,168,106,.35),transparent 40%),
+  repeating-linear-gradient(45deg,rgba(63,209,160,.10) 0 8px,transparent 8px 16px),
+  linear-gradient(160deg,#122B4A,#0A1224);border:3px solid #C9A86A;display:grid;place-items:center}
+.face.back span{font-weight:800;color:#F4F1EA;font-size:clamp(11px,1.5vw,18px);letter-spacing:-.02em;padding:6px 10px;border:1.5px solid rgba(201,168,106,.8);border-radius:999px;background:rgba(10,18,36,.7)}
+.face.back span b{color:#E2C48C}
+/* the back hints at the rarity just before the flip */
+.slot.hint-rare .face.back{box-shadow:0 0 0 3px #A77BFF,0 0 40px 8px rgba(167,123,255,.7)}
+.slot.hint-super .face.back{box-shadow:0 0 0 3px #F2C14E,0 0 60px 14px rgba(242,193,78,.85);animation:shake .07s linear infinite}
+
+/* rarity effects */
+.fx{position:absolute;inset:-30%;pointer-events:none;opacity:0;z-index:-1}
+.slot.open.common .fx{opacity:1;background:radial-gradient(circle,rgba(220,228,240,.55),transparent 55%);animation:pop .7s ease-out forwards}
+.slot.open.rare .fx{opacity:1;background:radial-gradient(circle,rgba(167,123,255,.75),transparent 58%);animation:pulse 1.8s ease-in-out infinite}
+.slot.open.super .fx{opacity:1;inset:-70%;background:repeating-conic-gradient(from 0deg,rgba(255,215,120,.55) 0 8deg,transparent 8deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 15%,transparent 62%);mask:radial-gradient(circle,#000 15%,transparent 62%);animation:spin 7s linear infinite}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1.1);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.6}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.slot.open.super .face.front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.55) 48%,transparent 60%);background-size:250% 100%;animation:shine 2.6s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes shine{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.stage.punch{animation:punch .45s ease-out}
+@keyframes punch{30%{transform:scale(1.025)}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:6}
+.tag{position:absolute;left:50%;top:-12%;translate:-50% 0;white-space:nowrap;font-size:clamp(9px,1vw,12px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;opacity:0;transition:opacity .3s .5s}
+.slot.open .tag{opacity:1}
+.tag.common{background:#E6EBF2;color:#3B4556}.tag.rare{background:#7C4DFF;color:#fff}.tag.super{background:linear-gradient(90deg,#C9961F,#F2C14E);color:#2A1D00}
+.new{position:absolute;right:-6%;bottom:6%;background:#3FD1A0;color:#06261C;font-size:clamp(8px,.9vw,11px);font-weight:800;padding:3px 7px;border-radius:6px;transform:rotate(8deg);opacity:0;transition:opacity .3s .6s}
+.slot.open .new{opacity:1}
+.hint{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(244,241,234,.75);font-size:13px;font-weight:600;transition:opacity .3s}
+[data-theme="light"] .hint{color:var(--muted)}
+
+/* ---------- side panel ---------- */
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:86px}
+.panel{background:var(--panel);border:1px solid var(--line-2);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.panel p{margin:0;color:var(--muted);font-size:14px}
+.price{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 16px}
+.price b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.price span{color:var(--muted);font-size:13px}
+.panel .tm-btn{width:100%}
+.after{display:none;gap:10px}.after .tm-btn{flex:1;padding:0 12px}
+.side.done .after{display:flex}.side.done #openBtn{display:none}
+.odds summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:default;font-weight:800;font-size:16px}
+.odds summary::-webkit-details-marker{display:none}
+.odds .chev{display:none}
+.odd{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:14px}
+.odd .bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.odd .bar i{display:block;height:100%;border-radius:inherit}
+.odd b{font-variant-numeric:tabular-nums}
+.got{display:none}
+.side.done .got{display:block}
+.got ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.got li{display:flex;align-items:center;gap:10px;font-size:14px}
+.got img{width:34px;border-radius:4px}
+.got .w{color:var(--muted);font-size:12px}
+.got .n{margin-left:auto;font-size:11px;font-weight:800;color:#1E9E74}
+[data-theme="dark"] .got .n{color:#3FD1A0}
+
+@media (max-width:900px){
+  .pk{grid-template-columns:1fr;gap:16px;margin-top:14px}
+  .stage{width:min(100%,calc((100vh - 230px) * .8));border-radius:22px}
+  .side{position:static}
+  .buy{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+  .buy h3,.buy p{display:none}
+  .buy .price{margin:0 0 10px}
+  .buy .price b{font-size:20px}
+  .odds .chev{display:inline}
+  .odds summary{cursor:pointer}
+  .tm-wrap{padding-bottom:150px}
+  .tm-nav{display:none}
+  .tm-sub{display:none}
+}
+</style>
+</head>
+<body>
+<header class="tm-top">
+  <a class="tm-brand" href="#">Task<b>Mint</b></a>
+  <nav class="tm-nav"><a href="pack.html" aria-current="page">Open packs</a><a href="album.html">My collection</a></nav>
+  <div class="tm-spacer"></div>
+  <a class="tm-icon-btn" href="album.html" aria-label="My collection" title="My collection">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="14" y="4" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="18" height="5" rx="1.5"/></svg>
+  </a>
+  <button class="tm-icon-btn" id="theme" aria-label="Switch light or dark mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<main class="tm-wrap">
+  <h1 class="tm-h1">Open a pack</h1>
+  <p class="tm-sub">Every pack has 3 cards. Collect all 100 across 10 worlds.</p>
+
+  <div class="pk">
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="glow"></div>
+      <canvas class="rive" id="rive" width="1080" height="1350"></canvas>
+      <div class="html-stage">
+        <div class="pack-wrap"><div class="pack" id="pack">
+          <div class="half body"><div class="word">Task<b>Mint</b></div><div class="sub">3 CARDS</div></div>
+          <div class="half top"></div><div class="seam"></div><div class="shine"></div>
+        </div></div>
+        <div class="row" id="row"></div>
+        <div class="flash"></div>
+        <div class="hint" id="hint">Press "Open pack" to start</div>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="panel buy">
+        <h3>TaskMint pack</h3>
+        <p>3 random cards from all 10 worlds.</p>
+        <div class="price"><b id="price">$0.10</b><span>per pack</span></div>
+        <button class="tm-btn gold" id="openBtn">Open pack</button>
+        <div class="after"><button class="tm-btn gold" id="againBtn">Open another</button><a class="tm-btn ghost" href="album.html">Go to album</a></div>
+      </div>
+
+      <div class="panel got" id="got"><h3>You got</h3><ul id="gotList"></ul></div>
+
+      <details class="panel odds" id="odds" open>
+        <summary>Card probabilities <span class="chev">▾</span></summary>
+        <div id="oddList"></div>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<script src="https://unpkg.com/@rive-app/canvas@2"></script>
+<script src="cards.js"></script>
+<script src="tm-collection.js"></script>
+<script>
+(async () => {
+  const T = window.TaskMint;
+  T.initTheme(document.getElementById('theme'));
+  const d = await T.load();
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), row = $('row'), side = $('side'), hint = $('hint');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // probabilities panel (values come from the config / server)
+  const col = { common: 'var(--common)', rare: 'var(--rare)', super: 'linear-gradient(90deg,#C9961F,#F2C14E)' };
+  $('oddList').innerHTML = ['common', 'rare', 'super'].map(r => `<div class="odd"><span class="r-chip r-${r}">${T.RARITY[r]}</span><b>${d.odds[r]}%</b>
+    <span class="bar"><i style="width:${d.odds[r]}%;background:${col[r]}"></i></span></div>`).join('');
+  if (matchMedia('(max-width:900px)').matches) $('odds').open = false;
+  let info = await T.getPackInfo(); $('price').textContent = info.price; $('openBtn').disabled = !info.canOpen;
+
+  function sparks(el, color, n) {
+    if (reduce) return;
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cx = r.left - s.left + r.width / 2, cy = r.top - s.top + r.height / 2;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'); p.className = 'spark'; p.style.background = color; p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      stage.appendChild(p);
+      const a = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 160;
+      p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + 40}px) scale(.2)`, opacity: 0 }],
+        { duration: 700 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+
+  let cards = [], revealed = 0, busy = false;
+  async function reveal(i) {
+    const slot = row.children[i]; if (!slot || slot.classList.contains('open') || slot.dataset.busy) return;
+    slot.dataset.busy = 1;
+    const c = cards[i];
+    if (c.rarity !== 'common') { slot.classList.add('hint-' + c.rarity); await wait(c.rarity === 'super' ? 1100 : 550); slot.classList.remove('hint-' + c.rarity); }
+    slot.classList.add('open');
+    await wait(260);
+    if (c.rarity === 'common') sparks(slot, '#DDE4EF', 10);
+    if (c.rarity === 'rare') sparks(slot, '#B58CFF', 26);
+    if (c.rarity === 'super') { sparks(slot, '#F6D06A', 60); sparks(slot, '#FFF3C4', 30); stage.classList.remove('punch'); void stage.offsetWidth; stage.classList.add('punch');
+      stage.querySelector('.glow').style.background = 'radial-gradient(circle,rgba(242,193,78,.55),transparent 65%)'; }
+    if (++revealed === 3) finish();
+  }
+
+  function finish() {
+    hint.style.opacity = 0;
+    $('gotList').innerHTML = cards.map(c => { const w = d.worldById[c.world];
+      return `<li><img src="${T.IMG(c.id, 440)}" alt=""><div><span class="r-chip r-${c.rarity}">${T.RARITY[c.rarity]}</span><div class="w">${w.name}</div></div>${c.isNew ? '<span class="n">NEW</span>' : ''}</li>`; }).join('');
+    side.classList.add('done'); busy = false;
+    // with Rive: the state machine fires "revealDone" -> same function
+  }
+
+  async function open() {
+    if (busy) return; busy = true;
+    $('openBtn').disabled = true;
+    cards = await T.openPack();   // SERVER decides the 3 cards
+    revealed = 0;
+    if (RIV.ready) {
+      try { return await openRive(); }
+      catch (err) { console.warn('Rive images failed, using the HTML stage', err); RIV.ready = false; stage.classList.remove('has-rive'); }
+    }
+    // preload the 3 pictures before the tear, so nothing pops in late
+    await Promise.all(cards.map(c => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = T.IMG(c.id, 720); })));
+    row.innerHTML = cards.map(c => `<div class="slot ${c.rarity}" role="button" aria-label="Reveal card"><div class="fx"></div>
+      <div class="flip"><div class="face back"><span>Task<b>Mint</b></span></div><div class="face front"><img src="${T.IMG(c.id, 720)}" alt="${d.worldById[c.world].name} ${T.RARITY[c.rarity]} card"></div></div>
+      <span class="tag ${c.rarity}">${T.RARITY[c.rarity]}</span>${c.isNew ? '<span class="new">NEW</span>' : ''}</div>`).join('');
+    [...row.children].forEach((s, i) => s.addEventListener('click', () => reveal(i)));
+    hint.style.opacity = 0;
+    stage.classList.add('charge'); await wait(reduce ? 0 : 700);
+    stage.classList.remove('charge'); stage.classList.add('torn'); sparks($('pack'), '#F6DE9E', 34);
+    await wait(reduce ? 0 : 650);
+    stage.classList.add('dealt');
+    hint.textContent = 'Tap a card to reveal it'; hint.style.opacity = 1;
+    await wait(1000);
+    for (let i = 0; i < 3; i++) { if (!row.children[i].classList.contains('open')) await reveal(i); await wait(650); }
+  }
+
+  // ---------- Rive layer (taskmint_pack.riv). If it can't load, the HTML stage above is used ----------
+  // ViewModel "PackVM": open, reset (triggers) and card1..card3 -> "CardVM": image, rarity (common|rare|super), reveal, reset
+  const RIV = { r: null, vm: null, ready: false, done: [] };
+  const REVEAL_MS = { common: 1000, rare: 1700, super: 2700 };   // length of the reveal_* timelines
+  function initRive() {
+    return new Promise(res => {
+      if (!window.rive) return res(false);
+      const canvas = $('rive');
+      const r = new rive.Rive({
+        src: 'taskmint_pack.riv', canvas, artboard: 'PackOpening', stateMachine: 'State Machine 1',
+        autoplay: true, autoBind: true,
+        // the card placeholder picture is not inside the .riv: the real card pictures come from the website
+        assetLoader: asset => asset.isImage && asset.name === 'card_placeholder',
+        layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+        onLoad() { r.resizeDrawingSurfaceToCanvas(); RIV.r = r; RIV.vm = r.viewModelInstance; res(!!RIV.vm); },
+        onLoadError() { res(false); }
+      });
+      addEventListener('resize', () => r.resizeDrawingSurfaceToCanvas());
+      setTimeout(() => res(false), 8000);
+    });
+  }
+  async function loadRiveImage(url) {
+    const buf = await (await fetch(url)).arrayBuffer();
+    return rive.decodeImage(new Uint8Array(buf));
+  }
+  async function revealRive(i) {
+    if (RIV.done[i]) return; RIV.done[i] = 1;
+    RIV.vm.trigger(`card${i + 1}/reveal`).trigger();
+    await wait(REVEAL_MS[cards[i].rarity]);
+    if (++revealed === 3) finish();
+  }
+  async function openRive() {
+    const vm = RIV.vm; RIV.done = []; RIV.dealt = false;
+    const imgs = await Promise.all(cards.map(c => loadRiveImage(T.IMG(c.id, 720))));
+    cards.forEach((c, i) => {
+      const p = 'card' + (i + 1);
+      vm.image(p + '/image').value = imgs[i];
+      vm.enum(p + '/rarity').value = c.rarity;
+      imgs[i].unref && imgs[i].unref();
+    });
+    hint.style.opacity = 0;
+    vm.trigger('open').trigger();               // shake, tear, flash, deal (about 1.9 s)
+    await wait(1900); RIV.dealt = true;
+    hint.textContent = 'Tap a card to reveal it'; hint.style.opacity = 1;
+    await wait(900);
+    for (let i = 0; i < 3; i++) { if (!RIV.done[i]) { await revealRive(i); await wait(350); } }
+  }
+  // tap a card on the canvas: the 3 cards sit at 21%, 50% and 79% of the width
+  $('rive').addEventListener('click', e => {
+    if (!RIV.ready || !RIV.dealt) return;
+    const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    revealRive(x < .355 ? 0 : x < .645 ? 1 : 2);
+  });
+  initRive().then(ok => { RIV.ready = ok; if (ok) stage.classList.add('has-rive'); });
+
+  function reset() {
+    if (RIV.ready) { RIV.vm.trigger('reset').trigger(); [1, 2, 3].forEach(i => RIV.vm.trigger(`card${i}/reset`).trigger()); RIV.done = []; RIV.dealt = false; }
+    stage.className = RIV.ready ? 'stage has-rive' : 'stage'; row.innerHTML = ''; side.classList.remove('done'); $('openBtn').disabled = !info.canOpen;
+    stage.querySelector('.glow').style.background = ''; hint.textContent = 'Press "Open pack" to start'; hint.style.opacity = 1;
+  }
+  $('openBtn').onclick = open;
+  $('againBtn').onclick = () => { reset(); requestAnimationFrame(() => requestAnimationFrame(open)); };
+})();
+</script>
+</body>
+</html>

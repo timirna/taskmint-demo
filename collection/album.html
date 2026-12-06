@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Collection · TaskMint</title>
+<meta name="description" content="Your TaskMint card collection: 100 cards across 10 worlds.">
+<link rel="stylesheet" href="tm.css">
+<style>
+.al-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.al-progress{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line-2);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.stat .v small{font-size:15px;color:var(--muted);font-weight:600}
+.meter{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#E2C48C);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.stat.common .meter i{background:var(--common)}.stat.rare .meter i{background:var(--rare)}.stat.super .meter i{background:linear-gradient(90deg,#C9961F,#F2C14E)}
+
+.al-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 8px}
+.worlds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;flex:1;min-width:0}
+.worlds::-webkit-scrollbar{display:none}
+.wtab{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;white-space:nowrap}
+.wtab .n{color:var(--muted);font-weight:600;font-size:12px}
+.wtab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent}
+.wtab[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line-2)}
+.seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+
+.world{margin-top:34px}
+.world-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.world-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+.world-h .cnt{color:var(--muted);font-weight:600;font-size:14px}
+.world-h .wm{flex:1;max-width:160px;height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.world-h .wm i{display:block;height:100%;border-radius:inherit}
+.world-h .done{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent-ink);text-transform:uppercase}
+
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.tile{position:relative;border:0;padding:0;background:none;text-align:left;border-radius:14px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.tile:not(.is-missing):hover{transform:translateY(-4px)}
+.tile .card{box-shadow:var(--shadow)}
+.tile.super:not(.is-missing) .card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.45) 48%,transparent 60%);background-size:250% 100%;animation:shine 3.2s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes shine{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.tile .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:0 2px}
+.tile .num{font-size:12px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
+.tile.is-missing{cursor:default}
+.empty{padding:60px 0;text-align:center;color:var(--muted)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(5,9,20,.78);backdrop-filter:blur(6px);padding:24px}
+.lb.open{display:grid;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.lb-in{display:flex;flex-direction:column;align-items:center;gap:16px}
+.lb-card{width:min(380px,78vw);perspective:900px}
+.lb-card .card{transform-style:preserve-3d;transition:transform .12s ease-out;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb-card .card::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.45),transparent 45%)}
+.lb-info{color:#F4F1EA;text-align:center}
+.lb-info .w{font-weight:700;font-size:15px;opacity:.8;margin-top:4px}
+.lb-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:22px}
+
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.demo-note{margin-top:48px;color:var(--faint);font-size:13px;text-align:center}
+.demo-note button{border:0;background:none;text-decoration:underline;color:var(--muted);padding:0}
+
+@media (max-width:860px){
+  .al-progress{grid-template-columns:1fr 1fr 1fr}
+  .al-progress .total{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tm-nav{display:none}
+  .worlds{flex:1 1 100%}
+  .seg{width:100%}.seg button{flex:1}
+}
+@media (max-width:420px){
+  .stat{padding:12px 12px}.stat .v{font-size:20px}.stat .k{font-size:10.5px;letter-spacing:.03em}
+  .tile .meta .r-chip{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header class="tm-top">
+  <a class="tm-brand" href="#">Task<b>Mint</b></a>
+  <nav class="tm-nav"><a href="pack.html">Open packs</a><a href="album.html" aria-current="page">My collection</a></nav>
+  <div class="tm-spacer"></div>
+  <button class="tm-icon-btn" id="theme" aria-label="Switch light or dark mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<main class="tm-wrap">
+  <div class="al-head">
+    <div>
+      <h1 class="tm-h1">My collection</h1>
+      <p class="tm-sub">Collect all 100 cards across 10 worlds.</p>
+    </div>
+    <div class="cta"><a class="tm-btn gold" href="pack.html">Open a pack</a></div>
+  </div>
+
+  <section class="al-progress" aria-label="Album progress">
+    <div class="stat total"><div class="k">Album progress</div><div class="v" id="pTotal">0 <small>/ 100</small></div><div class="meter"><i id="mTotal"></i></div></div>
+    <div class="stat common"><div class="k r-chip r-common">Common</div><div class="v" id="pCommon">0 <small>/ 50</small></div><div class="meter"><i id="mCommon"></i></div></div>
+    <div class="stat rare"><div class="k r-chip r-rare">Rare</div><div class="v" id="pRare">0 <small>/ 30</small></div><div class="meter"><i id="mRare"></i></div></div>
+    <div class="stat super"><div class="k r-chip r-super">Super Rare</div><div class="v" id="pSuper">0 <small>/ 20</small></div><div class="meter"><i id="mSuper"></i></div></div>
+  </section>
+
+  <div class="al-tools">
+    <div class="worlds" id="worlds" role="toolbar" aria-label="Worlds"></div>
+    <div class="seg" id="show" role="group" aria-label="Show">
+      <button data-v="all" aria-pressed="true">All</button>
+      <button data-v="owned" aria-pressed="false">Collected</button>
+      <button data-v="missing" aria-pressed="false">Missing</button>
+    </div>
+  </div>
+
+  <div id="album"></div>
+  <p class="demo-note">Demo: your collection is saved in this browser. <button id="reset">Reset demo album</button></p>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Card">
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <div class="lb-in"><div class="lb-card"><div class="card" id="lbCard"></div></div><div class="lb-info" id="lbInfo"></div></div>
+</div>
+
+<script src="cards.js"></script>
+<script src="tm-collection.js"></script>
+<script>
+(async () => {
+  const T = window.TaskMint;
+  T.initTheme(document.getElementById('theme'));
+  const d = await T.load();
+  const owned = new Set(await T.getOwned());
+  let world = 'all', show = 'all';
+
+  // progress
+  const count = r => d.cards.filter(c => (!r || c.rarity === r) && owned.has(c.id)).length;
+  const setP = (el, m, n, of) => { document.getElementById(el).innerHTML = `${n} <small>/ ${of}</small>`; requestAnimationFrame(() => document.getElementById(m).style.width = (n / of * 100) + '%'); };
+  setP('pTotal', 'mTotal', count(), 100); setP('pCommon', 'mCommon', count('common'), 50);
+  setP('pRare', 'mRare', count('rare'), 30); setP('pSuper', 'mSuper', count('super'), 20);
+
+  // world tabs
+  const wEl = document.getElementById('worlds');
+  const ownedIn = w => d.cards.filter(c => c.world === w && owned.has(c.id)).length;
+  wEl.innerHTML = `<button class="wtab" data-w="all" aria-pressed="true">All worlds <span class="n">${owned.size}/100</span></button>` +
+    d.worlds.map(w => `<button class="wtab" data-w="${w.id}" aria-pressed="false">${T.worldIcon(w, 22)}${w.name} <span class="n">${ownedIn(w.id)}/10</span></button>`).join('');
+  wEl.addEventListener('click', e => { const b = e.target.closest('.wtab'); if (!b) return; world = b.dataset.w; wEl.querySelectorAll('.wtab').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+  const sEl = document.getElementById('show');
+  sEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.v; sEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+
+  const lock = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function tile(c, i) {
+    const w = d.worldById[c.world], has = owned.has(c.id), n = String(d.cards.indexOf(c) + 1).padStart(3, '0');
+    const art = has
+      ? `<div class="card"><img src="${T.IMG(c.id, 440)}" srcset="${T.IMG(c.id, 440)} 440w, ${T.IMG(c.id, 720)} 720w" sizes="(max-width:860px) 31vw, 220px" alt="${w.name} ${T.RARITY[c.rarity]} card" loading="lazy" decoding="async"></div>`
+      : `<div class="card missing ${c.rarity}"><span class="bar"></span><div class="ghost">${T.worldIcon(w, 64)}</div><span class="lock">${lock}Missing</span></div>`;
+    return `<button class="tile ${c.rarity}${has ? '' : ' is-missing'}" data-id="${c.id}" ${has ? '' : 'tabindex="-1" aria-disabled="true"'}>${art}
+      <div class="meta"><span class="r-chip r-${c.rarity}">${T.RARITY[c.rarity]}</span><span class="num">#${n}</span></div></button>`;
+  }
+
+  function render() {
+    const ws = world === 'all' ? d.worlds : [d.worldById[world]];
+    const html = ws.map(w => {
+      let cs = d.cards.filter(c => c.world === w.id);
+      if (show === 'owned') cs = cs.filter(c => owned.has(c.id));
+      if (show === 'missing') cs = cs.filter(c => !owned.has(c.id));
+      if (!cs.length) return '';
+      const n = ownedIn(w.id);
+      return `<section class="world"><div class="world-h">${T.worldIcon(w, 30)}<h2>${w.name}</h2><span class="cnt">${n} / 10</span>
+        <span class="wm"><i style="width:${n * 10}%;background:linear-gradient(90deg,${w.a},${w.b})"></i></span>${n === 10 ? '<span class="done">Complete</span>' : ''}</div>
+        <div class="grid">${cs.map(tile).join('')}</div></section>`;
+    }).join('');
+    document.getElementById('album').innerHTML = html || `<p class="empty">${show === 'owned' ? 'No cards collected here yet. Open a pack to start.' : 'You have every card here.'}</p>`;
+  }
+  render();
+
+  // lightbox with light tilt
+  const lb = document.getElementById('lb'), lbCard = document.getElementById('lbCard');
+  document.getElementById('album').addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t || t.classList.contains('is-missing')) return;
+    const c = d.byId[t.dataset.id], w = d.worldById[c.world];
+    lbCard.innerHTML = `<img src="${T.IMG(c.id, 720)}" alt="">`;
+    document.getElementById('lbInfo').innerHTML = `<span class="r-chip r-${c.rarity}">${T.RARITY[c.rarity]}</span><div class="w">${w.name}</div>`;
+    lb.classList.add('open'); document.getElementById('lbClose').focus();
+  });
+  const close = () => { lb.classList.remove('open'); lbCard.style.transform = ''; };
+  document.getElementById('lbClose').onclick = close;
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  lb.addEventListener('pointermove', e => {
+    const r = lbCard.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (x < -.3 || x > 1.3 || y < -.3 || y > 1.3) return;
+    lbCard.style.transform = `rotateY(${(x - .5) * 16}deg) rotateX(${(.5 - y) * 16}deg)`;
+    lbCard.style.setProperty('--mx', x * 100 + '%'); lbCard.style.setProperty('--my', y * 100 + '%');
+  });
+
+  document.getElementById('reset').onclick = () => { T.resetDemo(); location.reload(); };
+})();
+</script>
+</body>
+</html>
