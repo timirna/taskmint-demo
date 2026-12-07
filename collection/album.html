@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* set the theme before the first paint (no light/dark flash) */(function(){try{var s=localStorage.getItem('tm_theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}})()</script>
 <title>My Collection · TaskMint</title>
 <meta name="description" content="Your TaskMint card collection: 100 cards across 10 worlds.">
 <link rel="stylesheet" href="tm.css">
 <style>
 .al-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
-.al-progress{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px}
-.stat{background:var(--panel);border:1px solid var(--line-2);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.al-progress{margin-top:clamp(22px,2.5vw,36px);display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
+.stat{background:var(--panel);border:1px solid var(--line-2);border-radius:20px;padding:var(--tm-panel-pad);box-shadow:var(--shadow)}
 .stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
 .stat .v small{font-size:15px;color:var(--muted);font-weight:600}
@@ -17,7 +18,7 @@
 .meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#E2C48C);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .stat.common .meter i{background:var(--common)}.stat.rare .meter i{background:var(--rare)}.stat.super .meter i{background:linear-gradient(90deg,#C9961F,#F2C14E)}
 
-.al-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 8px}
+.al-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:clamp(28px,3vw,44px) 0 12px}
 .worlds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;flex:1;min-width:0}
 .worlds::-webkit-scrollbar{display:none}
 .wtab{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;white-space:nowrap}
@@ -28,15 +29,15 @@
 .seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 
-.world{margin-top:34px}
-.world-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.world{margin-top:clamp(36px,4vw,60px)}
+.world-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .world-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
 .world-h .cnt{color:var(--muted);font-weight:600;font-size:14px}
 .world-h .wm{flex:1;max-width:160px;height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden}
 .world-h .wm i{display:block;height:100%;border-radius:inherit}
 .world-h .done{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent-ink);text-transform:uppercase}
 
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(var(--tm-cols),minmax(0,1fr));gap:var(--tm-grid-gap)}
 .tile{position:relative;border:0;padding:0;background:none;text-align:left;border-radius:14px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .tile:not(.is-missing):hover{transform:translateY(-4px)}
 .tile .card{box-shadow:var(--shadow)}
@@ -84,7 +85,7 @@
 </head>
 <body>
 <header class="tm-top">
-  <a class="tm-brand" href="#">Task<b>Mint</b></a>
+  <a class="tm-brand" href="../index.html" aria-label="TaskMint home"><img class="logo-l" src="../assets/logo-on-light.svg" alt="TaskMint" width="140" height="26"><img class="logo-d" src="../assets/logo-on-dark.svg" alt="TaskMint" width="140" height="26"></a>
   <nav class="tm-nav"><a href="pack.html">Open packs</a><a href="album.html" aria-current="page">My collection</a></nav>
   <div class="tm-spacer"></div>
   <span class="tm-avatar" id="avatar" aria-label="Profile picture"></span>
@@ -96,6 +97,7 @@
 <main class="tm-wrap">
   <div class="al-head">
     <div>
+      <p class="tm-eyebrow">Card collection</p>
       <h1 class="tm-h1">My collection</h1>
       <p class="tm-sub">Collect all 100 cards across 10 worlds.</p>
     </div>
@@ -158,7 +160,7 @@
   function tile(c, i) {
     const w = d.worldById[c.world], has = owned.has(c.id), n = String(d.cards.indexOf(c) + 1).padStart(3, '0');
     const art = has
-      ? `<div class="card"><img src="${T.IMG(c.id, 440)}" srcset="${T.IMG(c.id, 440)} 440w, ${T.IMG(c.id, 720)} 720w" sizes="(max-width:860px) 31vw, 220px" alt="${w.name} ${T.RARITY[c.rarity]} card" loading="lazy" decoding="async"></div>`
+      ? `<div class="card"><img src="${T.IMG(c.id, 440)}" srcset="${T.IMG(c.id, 440)} 440w, ${T.IMG(c.id, 720)} 720w" sizes="(max-width:860px) 31vw, 280px" alt="${w.name} ${T.RARITY[c.rarity]} card" loading="lazy" decoding="async"></div>`
       : `<div class="card missing ${c.rarity}"><span class="bar"></span><div class="ghost">${T.worldIcon(w, 64)}</div><span class="lock">${lock}Missing</span></div>`;
     return `<button class="tile ${c.rarity}${has ? '' : ' is-missing'}" data-id="${c.id}" ${has ? '' : 'tabindex="-1" aria-disabled="true"'}>${art}
       <div class="meta"><span class="r-chip r-${c.rarity}">${T.RARITY[c.rarity]}</span><span class="num">#${n}</span></div></button>`;
