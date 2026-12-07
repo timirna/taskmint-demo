@@ -1,7 +1,7 @@
 /* TaskMint collection data layer (shared by album.html and pack.html).
  *
  * In production the SERVER decides which cards a user owns and which cards a pack gives.
- * Your developer only replaces the 3 functions marked "SERVER" below with real API calls.
+ * Your developer only replaces the functions marked "SERVER" below with real API calls.
  * In this demo they use localStorage so you can click through the full flow.
  */
 (function () {
@@ -54,10 +54,38 @@
     return result.sort((a, b) => rank[a.rarity] - rank[b.rarity]);
   }
 
-  // ---- SERVER: pack price / balance (demo only) ----
-  async function getPackInfo() { return { price: '$0.10', canOpen: true }; }
+  // ---- SERVER: pack balance. Packs are FREE: the user earns 1 pack for every $5 of qualified revenue, unlimited, no daily limit ----
+  // The server should return how many unopened packs the user has. The demo always allows opening.
+  async function getPackInfo() { return { packs: null, canOpen: true, rule: '1 pack for every $5 in qualified revenue · unlimited' }; }
 
-  function resetDemo() { localStorage.removeItem(STORE); }
+  // ---- SERVER: profile picture. Demo saves the chosen card id in localStorage.
+  // Backend hook: replace setAvatar/getAvatar with a call that stores the card id on the user profile
+  // (e.g. PATCH /api/me { avatarCardId }) and read it back from the user object. ----
+  const AVATAR = 'tm_avatar_demo';
+  async function getAvatar() { return localStorage.getItem(AVATAR); }
+  async function setAvatar(cardId) { localStorage.setItem(AVATAR, cardId); document.dispatchEvent(new CustomEvent('tm-avatar', { detail: cardId })); return cardId; }
+
+  // small round avatar in the top bar (shows the chosen card, or a placeholder)
+  async function initAvatar(el) {
+    if (!el) return;
+    const paint = id => {
+      el.innerHTML = id ? `<img src="${IMG(id, 440)}" alt="">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+      el.classList.toggle('has-img', !!id);
+      el.title = id ? 'Your profile picture' : 'No profile picture yet';
+    };
+    paint(await getAvatar());
+    document.addEventListener('tm-avatar', e => paint(e.detail));
+  }
+
+  // confirmation toast
+  function toast(msg) {
+    let t = document.getElementById('tmToast');
+    if (!t) { t = document.createElement('div'); t.id = 'tmToast'; t.className = 'tm-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function resetDemo() { localStorage.removeItem(STORE); localStorage.removeItem(AVATAR); }
 
   function worldIcon(w, size) {
     const id = 'ig-' + w.id + '-' + Math.random().toString(36).slice(2, 7);
@@ -80,5 +108,5 @@
   }
 
   const RARITY = { common: 'Common', rare: 'Rare', super: 'Super Rare' };
-  window.TaskMint = { load, getOwned, openPack, getPackInfo, resetDemo, IMG, worldIcon, initTheme, RARITY };
+  window.TaskMint = { load, getOwned, openPack, getPackInfo, getAvatar, setAvatar, initAvatar, toast, resetDemo, IMG, worldIcon, initTheme, RARITY };
 })();

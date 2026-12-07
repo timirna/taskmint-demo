@@ -59,6 +59,9 @@
   background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.45),transparent 45%)}
 .lb-info{color:#F4F1EA;text-align:center}
 .lb-info .w{font-weight:700;font-size:15px;opacity:.8;margin-top:4px}
+.lb-set{margin-top:2px;height:42px;padding:0 20px;font-size:14px}
+.lb-set svg{width:16px;height:16px}
+.lb-set.is-set{background:transparent;border:1px solid rgba(244,241,234,.3);color:#F4F1EA}
 .lb-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:22px}
 
 .cta{display:flex;gap:10px;flex-wrap:wrap}
@@ -84,6 +87,7 @@
   <a class="tm-brand" href="#">Task<b>Mint</b></a>
   <nav class="tm-nav"><a href="pack.html">Open packs</a><a href="album.html" aria-current="page">My collection</a></nav>
   <div class="tm-spacer"></div>
+  <span class="tm-avatar" id="avatar" aria-label="Profile picture"></span>
   <button class="tm-icon-btn" id="theme" aria-label="Switch light or dark mode">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
   </button>
@@ -120,7 +124,8 @@
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Card">
   <button class="lb-close" id="lbClose" aria-label="Close">×</button>
-  <div class="lb-in"><div class="lb-card"><div class="card" id="lbCard"></div></div><div class="lb-info" id="lbInfo"></div></div>
+  <div class="lb-in"><div class="lb-card"><div class="card" id="lbCard"></div></div><div class="lb-info" id="lbInfo"></div>
+    <button class="tm-btn gold lb-set" id="lbSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Set as profile picture</span></button></div>
 </div>
 
 <script src="cards.js"></script>
@@ -129,6 +134,7 @@
 (async () => {
   const T = window.TaskMint;
   T.initTheme(document.getElementById('theme'));
+  T.initAvatar(document.getElementById('avatar'));
   const d = await T.load();
   const owned = new Set(await T.getOwned());
   let world = 'all', show = 'all';
@@ -176,13 +182,18 @@
 
   // lightbox with light tilt
   const lb = document.getElementById('lb'), lbCard = document.getElementById('lbCard');
-  document.getElementById('album').addEventListener('click', e => {
+  document.getElementById('album').addEventListener('click', async e => {
     const t = e.target.closest('.tile'); if (!t || t.classList.contains('is-missing')) return;
     const c = d.byId[t.dataset.id], w = d.worldById[c.world];
     lbCard.innerHTML = `<img src="${T.IMG(c.id, 720)}" alt="">`;
     document.getElementById('lbInfo').innerHTML = `<span class="r-chip r-${c.rarity}">${T.RARITY[c.rarity]}</span><div class="w">${w.name}</div>`;
+    lbId = c.id; await paintSet();
     lb.classList.add('open'); document.getElementById('lbClose').focus();
   });
+  // "Set as profile picture" (demo: localStorage; real app: T.setAvatar calls the backend)
+  let lbId = null; const lbSet = document.getElementById('lbSet');
+  async function paintSet() { const on = (await T.getAvatar()) === lbId; lbSet.classList.toggle('is-set', on); lbSet.querySelector('span').textContent = on ? 'Your profile picture' : 'Set as profile picture'; }
+  lbSet.onclick = async () => { if (!lbId) return; await T.setAvatar(lbId); await paintSet(); T.toast('Profile picture updated'); };
   const close = () => { lb.classList.remove('open'); lbCard.style.transform = ''; };
   document.getElementById('lbClose').onclick = close;
   lb.addEventListener('click', e => { if (e.target === lb) close(); });
