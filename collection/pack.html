@@ -264,7 +264,7 @@
     for (let i = 0; i < 3; i++) { if (!row.children[i].classList.contains('open')) await reveal(i); await wait(650); }
   }
 
-  // ---------- Rive layer (taskmint_pack.riv). If it can't load, the HTML stage above is used ----------
+  // ---------- Rive layer (TaskMint_PackOpening.riv). If it can't load, the HTML stage above is used ----------
   // ViewModel "PackVM": open, reset (triggers) and card1..card3 -> "CardVM": image, rarity (common|rare|super), reveal, reset
   const RIV = { r: null, vm: null, ready: false, done: [] };
   const REVEAL_MS = { common: 1000, rare: 1700, super: 2700 };   // length of the reveal_* timelines
@@ -273,7 +273,7 @@
       if (!window.rive) return res(false);
       const canvas = $('rive');
       const r = new rive.Rive({
-        src: 'taskmint_pack.riv', canvas, artboard: 'PackOpening', stateMachine: 'State Machine 1',
+        src: 'TaskMint_PackOpening.riv', canvas, artboard: 'PackOpening', stateMachine: 'State Machine 1',
         autoplay: true, autoBind: true,
         // the card placeholder picture is not inside the .riv: the real card pictures come from the website
         assetLoader: asset => asset.isImage && asset.name === 'card_placeholder',
