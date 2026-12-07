@@ -273,7 +273,7 @@
       if (!window.rive) return res(false);
       const canvas = $('rive');
       const r = new rive.Rive({
-        src: 'TaskMint_PackOpening.riv?v=3', canvas, artboard: 'PackOpening', stateMachine: 'PackSM',
+        src: 'TaskMint_PackOpening.riv?v=4', canvas, artboard: 'PackOpening', stateMachine: 'PackSM',
         autoplay: true, autoBind: true,
         // the card placeholder picture is not inside the .riv: the real card pictures come from the website
         assetLoader: asset => asset.isImage && asset.name === 'card_placeholder',
