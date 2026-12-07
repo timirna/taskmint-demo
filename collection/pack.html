@@ -30,12 +30,12 @@
 .pack .top{top:0;height:14%;border-radius:14px 14px 0 0;clip-path:polygon(0 0,100% 0,100% 82%,95% 100%,90% 82%,85% 100%,80% 82%,75% 100%,70% 82%,65% 100%,60% 82%,55% 100%,50% 82%,45% 100%,40% 82%,35% 100%,30% 82%,25% 100%,20% 82%,15% 100%,10% 82%,5% 100%,0 82%)}
 .pack .body{top:12.5%;bottom:0;border-radius:0 0 18px 18px}
 .pack .body::before{content:"";position:absolute;inset:6%;border:1.5px solid rgba(226,196,140,.55);border-radius:12px}
-.pack .pack-logo{position:absolute;left:27.9%;right:27.9%;top:24%;height:42%;background:url(assets/logo.svg?v=6) center/contain no-repeat}
+.pack .pack-logo{position:absolute;left:27.9%;right:27.9%;top:24%;height:42%;background:url(assets/logo.svg?v=7) center/contain no-repeat}
 .pack .word{position:absolute;left:0;right:0;top:40%;text-align:center;font-weight:800;letter-spacing:-.02em;color:#fff;font-size:clamp(20px,3.2vw,40px);text-shadow:0 2px 12px rgba(0,0,0,.4)}
 .pack .word b{color:#F6DE9E}
 .pack .sub{position:absolute;left:0;right:0;top:76%;text-align:center;font-size:clamp(9px,1vw,12px);font-weight:700;letter-spacing:.3em;color:rgba(255,255,255,.85)}
-.pack .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 58%);background-size:260% 100%;animation:sweep 3.4s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
-@keyframes sweep{0%{background-position:140% 0}55%,100%{background-position:-50% 0}}
+.pack .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 58%);background-size:260% 100%;animation:sweep 3.4s linear infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes sweep{0%{background-position:220% 0}100%{background-position:-140% 0}}
 .pack .seam{position:absolute;left:4%;right:4%;top:12.5%;height:3px;border-radius:3px;background:#fff;opacity:0;box-shadow:0 0 18px 6px rgba(255,236,170,.9)}
 
 .stage.charge .pack-wrap{animation:shake .08s linear infinite}
@@ -62,9 +62,9 @@
 .face.front{transform:rotateY(180deg)}
 .face.front img{width:100%;height:100%;display:block}
 /* card back: same vector art as the Rive back (card_back.svg) */
-.face.back{background:#0B1835 url(card_back.svg?v=6) center/100% 100% no-repeat}
+.face.back{background:#0B1835 url(card_back.svg?v=7) center/100% 100% no-repeat}
 /* logo safe box on the card back (same file as the pack logo) */
-.face.back::after{content:"";position:absolute;left:35.35%;right:35.35%;top:35.9%;height:28.7%;background:url(assets/logo.svg?v=6) center/contain no-repeat}
+.face.back::after{content:"";position:absolute;left:35.35%;right:35.35%;top:35.9%;height:28.7%;background:url(assets/logo.svg?v=7) center/contain no-repeat}
 /* the back hints at the rarity just before the flip */
 .stage.dealt .slot.hint-rare{transform:translateY(-2%)}
 .slot.hint-rare .face.back{box-shadow:0 0 0 1px rgba(167,123,255,.7),0 0 22px 2px rgba(167,123,255,.35)}
@@ -352,7 +352,7 @@
   const IMPACT_MS = { super: 1370 };                                 // flip moment inside reveal_super (stage light turns gold)
   // ---------- Logo: ONE file drives the pack and the card backs (Rive and HTML). Replace assets/logo.svg to change it. ----------
   // It is drawn centred and scaled to fit ("contain") into a fixed safe box, so any logo shape stays sharp and in proportion.
-  const LOGO_URL = 'assets/logo.svg?v=6';
+  const LOGO_URL = 'assets/logo.svg?v=7';
   const LOGO_BOX = [880, 1204];          // pixel size handed to Rive (4x the 220 x 301 safe box)
   let LOGO = Promise.resolve(null);
   async function loadLogo() {
@@ -381,7 +381,7 @@
       if (!window.rive) return end(false);
       const canvas = $('rive');
       const r = new rive.Rive({
-        src: 'TaskMint_PackOpening.riv?v=6', canvas, artboard: 'PackOpening', stateMachine: 'PackSM',
+        src: 'TaskMint_PackOpening.riv?v=7', canvas, artboard: 'PackOpening', stateMachine: 'PackSM',
         autoplay: true, autoBind: true,
         // the card placeholder picture is not inside the .riv: the real card pictures come from the website
         assetLoader: asset => {
