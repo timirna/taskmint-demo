@@ -42,8 +42,9 @@
 .tile:not(.is-missing):hover{transform:translateY(-4px)}
 .tile .card{box-shadow:var(--shadow)}
 .tile.super:not(.is-missing) .card::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.45) 48%,transparent 60%);background-size:250% 100%;animation:shine 3.2s linear infinite;mix-blend-mode:screen}
-@keyframes shine{0%{background-position:220% 0}100%{background-position:-140% 0}}
+  background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.45) 48%,transparent 60%) no-repeat;background-size:250% 100%;background-position:140% 0;animation:shine 3.4s linear infinite;mix-blend-mode:screen}
+/* no-repeat + both ends fully outside the card (band fully off-card at 0% and 100%), so the loop wraps invisibly: no opacity or fill-mode involved */
+@keyframes shine{0%{background-position:140% 0}100%{background-position:-50% 0}}
 .tile .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:0 2px}
 .tile .num{font-size:12px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
 .tile.is-missing{cursor:default}
