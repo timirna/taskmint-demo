@@ -17,7 +17,8 @@ Before, the Open panel was fixed to the bottom of the screen on phones, on top o
 
 - In the `@media (max-width:900px)` block, `.buy` is no longer `position: fixed`. It sits right under the pack.
 - The pack is sized so the pack and the Open button fit on one screen together:
-  `width: min(100%, calc((100dvh - var(--tm-mobile-chrome)) * .8))` with `--tm-mobile-chrome: 300px`.
+  `width: min(100%, calc((100svh - var(--tm-mobile-chrome)) * .8))` with `--tm-mobile-chrome: 300px`.
+  Use `svh`, not `dvh`: `dvh` changes while the phone's address bar hides on scroll, which resizes the pack during the opening.
   This 300px is the top bar, the site's bottom menu, the Open panel and the gaps. If your top bar or bottom menu is taller or shorter, change this one number.
 - `scroll-margin-top: 84px` on `.stage` is the height of the sticky top bar. Change it to match yours.
 - When "Open pack" or "Open another" is tapped on a phone, the pack scrolls into view (function `showStage()`), so the user watches the opening without scrolling back up.
