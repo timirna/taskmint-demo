@@ -32,6 +32,13 @@ Before, moving a card in the viewer on a phone moved the page behind it and lagg
 - The tilt is updated once per frame (`requestAnimationFrame`), with no CSS transition while the finger moves, and eases back when the finger is lifted.
 - No `backdrop-filter` blur behind the card on phones. The blur over a full page of card images was the main cause of the lag.
 
+## 4. Pack no longer flashes empty while scrolling (pack.html)
+
+On iPhone the browser fires `resize` every time the address bar shows or hides. Each time, the Rive canvas was resized, which clears it, so the pack flashed empty and jumped during scrolling and the opening.
+
+- The `fit()` function in `initRive()` now resizes the canvas only when its real pixel size changes.
+- The stage size uses `svh` (see point 2), so it no longer changes when the address bar moves.
+
 ## Also fixed
 
 - If the Rive library can't load, the HTML version of the pack is shown again. Before, the stage stayed empty, because `window.rive` pointed to the canvas with `id="rive"`.

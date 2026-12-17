@@ -411,13 +411,22 @@
       });
       // keep the drawing surface sharp: match the canvas' real size x device pixel ratio (at least 2x, at most 3x),
       // and refit whenever the canvas is resized or shown (it is hidden until Rive has loaded)
-      const fit = () => { if (canvas.clientWidth) r.resizeDrawingSurfaceToCanvas(Math.min(3, Math.max(2, window.devicePixelRatio || 1))); };
+      // only resize when the pixel size really changes: resizing clears the canvas, and on phones the browser fires
+      // "resize" every time the address bar shows or hides while scrolling, which made the pack flash empty
+      let lastW = 0, lastH = 0;
+      const fit = () => {
+        if (!canvas.clientWidth) return;
+        const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+        if (w === lastW && h === lastH) return;
+        lastW = w; lastH = h; r.resizeDrawingSurfaceToCanvas(dpr);
+      };
       new ResizeObserver(fit).observe(canvas);
       addEventListener('resize', fit);
       matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener?.('change', fit);
       setTimeout(() => end(false), 8000);   // slow network: show the HTML version instead of an empty stage
       // back/forward cache: the page comes back as it was; just refit, never re-create the Rive instance
-      addEventListener('pageshow', e => { if (e.persisted) { fit(); r.play && r.play(); } });
+      addEventListener('pageshow', e => { if (e.persisted) { lastW = 0; fit(); r.play && r.play(); } });
     });
   }
   async function loadRiveImage(url) {
