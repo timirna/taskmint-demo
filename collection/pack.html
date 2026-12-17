@@ -147,20 +147,23 @@
 [data-theme="dark"] .got .n{color:#3FD1A0}
 
 @media (max-width:900px){
-  .pk{grid-template-columns:1fr;gap:16px;margin-top:14px}
-  .stage{width:min(100%,calc((100vh - 230px) * .8));border-radius:22px}
+  .pk{grid-template-columns:1fr;gap:12px;margin-top:14px}
+  /* mobile: the pack and the Open button fit on one screen together, between the sticky top bar and the site's bottom menu.
+     --tm-mobile-chrome = top bar + bottom menu + Open panel + gaps. Change it if the real top bar or bottom menu is taller or shorter. */
+  .stage{--tm-mobile-chrome:300px;width:min(100%,calc((100vh - var(--tm-mobile-chrome)) * .8));width:min(100%,calc((100dvh - var(--tm-mobile-chrome)) * .8));border-radius:22px;scroll-margin-top:84px}
   .side{position:static}
-  .buy{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
-  .buy h3,.buy p:not(.earn){display:none}
-  .buy .earn{margin:-4px 0 10px!important;font-size:12px!important}
-  .buy .price{margin:0 0 10px}
-  .buy .price b{font-size:20px}
+  /* the Open panel sits directly under the pack (no fixed bar: the site already has a bottom menu there) */
+  .buy{padding:12px 14px}
+  .buy h3,.buy p:not(.earn),.buy .price{display:none}
+  .buy .earn{margin:0 0 10px!important;font-size:12px!important;text-align:center}
   .odds .chev{display:inline}
   .odds summary{cursor:pointer}
-  .tm-wrap{padding-bottom:150px}
+  .tm-wrap{padding-bottom:110px}
   .tm-nav{display:none}
   .tm-sub{display:none}
 }
+/* touch: a vertical swipe on the pack scrolls the page (taps still open and reveal) */
+.stage,.stage canvas.rive{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -315,8 +318,16 @@
   }
   $('skipBtn').addEventListener('click', skip);
 
+  // phones: bring the whole pack into view when the opening starts, so nobody has to scroll back up to watch it
+  const mobile = matchMedia('(max-width:900px)');
+  function showStage() {
+    if (!mobile.matches) return;
+    const r = stage.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 70) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
   async function open() {
     if (busy) return; busy = true;
+    showStage();
     $('openBtn').disabled = true;
     cards = await T.openPack();   // SERVER decides the 3 cards
     revealed = 0; RUN++; skipped = false;
@@ -376,13 +387,17 @@
   }
   function initRive() {
     return new Promise(res => {
-      if (window.rive) LOGO = loadLogo();
+      // note: the canvas has id="rive", so window.rive is that element when the Rive library could not load. Check the library itself.
+      const hasRive = !!(window.rive && typeof window.rive.Rive === 'function');
+      if (hasRive) LOGO = loadLogo();
       let done = false; const end = ok => { if (!done) { done = true; res(ok); } };
-      if (!window.rive) return end(false);
+      if (!hasRive) return end(false);
       const canvas = $('rive');
       const r = new rive.Rive({
         src: 'TaskMint_PackOpening.riv?v=8', canvas, artboard: 'PackOpening', stateMachine: 'PackSM',
         autoplay: true, autoBind: true,
+        // let a vertical swipe on the canvas scroll the page on phones (taps on the cards are handled by the click listener below)
+        isTouchScrollEnabled: true,
         // the card placeholder picture is not inside the .riv: the real card pictures come from the website
         assetLoader: asset => {
           if (asset.isImage && asset.name === 'card_placeholder') return true;
